@@ -1,10 +1,10 @@
 # 01 — Escopo, Requisitos e Arquitetura do Site Externo
 
 > **Projeto:** Site Externo Institucional (Psicologia Clínica Online)  
-> **Repositório:** `site-externo-psi` (100% independente do Sistema Web `par-platform`)  
-> **Domínio Alvo:** `michelecarvalho.psi.br` (Registro.br — exclusivo para profissionais com CRP)  
+> **Repositório:** `henriquejoceli/site-externo-psi` (independente do Sistema Web `par-platform`)  
+> **Domínio Oficial:** `https://psicologamichelecarvalho.com.br` (Registro.br, expiração em 13/12/2028)  
 > **Stack:** HTML5 Semântico + CSS3 + JavaScript Vanilla (ES6+)  
-> **Hospedagem Recomendada:** Cloudflare Pages (`hmg` + `prd`, gratuito, SSL automático)
+> **Infraestrutura:** Registro.br → Cloudflare DNS (`athena.ns.cloudflare.com`, `harvey.ns.cloudflare.com`) → Cloudflare Pages (`site-externo-psi.pages.dev`)
 
 ---
 
@@ -19,8 +19,9 @@ Apresentar o trabalho clínico de forma acolhedora, ética e objetiva para mulhe
 
 ## 2. Perfil do Atendimento
 
-- **Modalidade:** 100% online, por videochamada.
-- **Público atendido:** **somente mulheres adultas.** Crianças, adolescentes e homens não são atendidos, e o site deixa isso explícito para evitar contatos fora do perfil.
+- **Modalidade:** 100% online, por videochamada (sessões de 50 minutos, valores a combinar).
+- **Abordagem:** Terapia de Aceitação e Compromisso (TAC).
+- **Público atendido:** **somente mulheres adultas.**
 - **Canal de primeiro contato:** WhatsApp (`wa.me` com mensagem pré-preenchida).
 - **Contato direto alternativo:** e-mail profissional, exibido no formulário e no rodapé.
 
@@ -28,38 +29,35 @@ Apresentar o trabalho clínico de forma acolhedora, ética e objetiva para mulhe
 
 ## 3. Seções
 
-1. **Cabeçalho / Navegação:** identidade profissional, links de ancoragem (`Sobre`, `Atendimento`, `Dúvidas`) e botão de WhatsApp.
-2. **Hero:** proposta acolhedora, atendimento online para mulheres adultas, CRP e CTA para WhatsApp.
-3. **Sobre a Profissional:** texto de apresentação, valores do atendimento e foto.
-4. **Como Funciona o Atendimento:** atendimento online, público atendido, sigilo e os três passos do primeiro contato.
+1. **Cabeçalho / Navegação:** identidade profissional, links de ancoragem (`Sobre`, `Atendimento`, `Dúvidas`) e botão `Falar no WhatsApp`.
+2. **Hero:** proposta acolhedora, atendimento online para mulheres adultas, CTAs (`Agendar primeira conversa` e `Como funciona`) e registro `CRP 06/232542 • Psicóloga Clínica`.
+3. **Sobre mim:** apresentação, abordagem TAC, formação (UNIP / CRP-SP) e foto da profissional.
+4. **Como funciona o atendimento:** logística prática (duração/frequência + valores a combinar, ambiente privado, sigilo ético) e os três passos do primeiro contato.
 5. **Perguntas Frequentes:** acordeão nativo (`<details>`), cobrindo formato online, público, sigilo, primeira conversa e orientação em emergências.
-6. **Contato via WhatsApp:** formulário com nome e campo opcional sobre o que a pessoa busca. Ao enviar, o JavaScript monta a mensagem e abre o `wa.me` pronto para envio. Não há campo para escolher público, já que o atendimento é só para mulheres adultas.
+6. **Contato via WhatsApp:** formulário 100% client-side com nome e campo opcional sobre o que a pessoa busca, montando a mensagem e abrindo `wa.me` pronto para envio.
 7. **Rodapé:** CRP, e-mail, aviso de que o site é informativo, telefones de apoio (CVV 188 e SAMU 192) e aviso de que nenhum dado é armazenado.
 
 ---
 
-## 4. Configuração e Placeholders
-
-Os dados ficam em `js/config.js`. Enquanto a flag `isDraft` estiver `true`, o site mostra um aviso de revisão no topo.
+## 4. Configuração (`public/js/config.js`)
 
 | Campo | Estado atual |
 | :--- | :--- |
-| `crp` | PLACEHOLDER (`CRP 00/00000`), aguardando número real |
-| `email` | Definido |
-| `whatsappNumber` | Definido |
-| `isDraft` | `true`, trocar para `false` antes de publicar |
+| `crp` | Definido (`CRP 06/232542`) |
+| `email` | Definido (`carvalhomichele.psi@gmail.com`) |
+| `whatsappNumber` | Definido (`5511912771434`) |
+| `isDraft` | `false` (modo produção) |
 
 ---
 
-## 5. Requisitos Não Funcionais
+## 5. Infraestrutura e Ambientes
 
-- **Mobile-first:** experiência completa em celular, principal canal de chegada.
-- **Performance e SEO:** Lighthouse >= 90 em Performance, Acessibilidade, Boas Práticas e SEO; carregamento inicial < 1,5s.
-- **Acessibilidade:** contraste WCAG 2.1 AA, navegação por teclado, HTML semântico, `alt` na foto e `aria-label` nos controles.
-- **Privacidade:** nenhum dado do visitante é gravado. Só o link `wa.me` é aberto com a mensagem.
-- **Ambientes (Cloudflare Pages):**
-  - Branch `hmg` → `https://hmg.michelecarvalho.psi.br` (validação visual e de textos).
-  - Branch `main` → `https://michelecarvalho.psi.br` (produção).
+- **DNS / CDN:** Cloudflare (nameservers delegados no Registro.br: `athena.ns.cloudflare.com` e `harvey.ns.cloudflare.com`).
+- **Cloudflare Pages:** projeto `site-externo-psi`, preset `None`, build command vazio, **Build output directory:** `public`.
+- **Ambientes:**
+  - Branch `hmg` → preview/homologação (`https://hmg.site-externo-psi.pages.dev` ou `https://hmg.psicologamichelecarvalho.com.br`).
+  - Branch `main` → produção (`https://psicologamichelecarvalho.com.br` e `https://www.psicologamichelecarvalho.com.br`).
+- **CI (`.github/workflows/ci.yml`):** valida `gitleaks`, arquivos obrigatórios em `public/`, sintaxe JS (`node --check`) e bloqueia placeholders ou `isDraft: true` na `main`.
 
 ---
 
@@ -75,5 +73,6 @@ site-externo-psi/
 │   ├── css/         # styles.css (tokens, layout e responsivo)
 │   ├── js/          # config.js (dados editáveis) e main.js (menu, FAQ e mensagem WhatsApp)
 │   └── index.html   # Página principal
+├── README.md
 └── .gitignore
 ```
