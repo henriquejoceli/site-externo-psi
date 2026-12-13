@@ -67,10 +67,13 @@ Os dados ficam em `js/config.js`. Enquanto a flag `isDraft` estiver `true`, o si
 
 ```text
 site-externo-psi/
-├── assets/          # Foto da profissional (michele.png)
-├── css/             # styles.css (tokens, layout e responsivo)
-├── js/              # config.js (dados editáveis) e main.js (menu, FAQ e mensagem WhatsApp)
-├── docs/            # Escopo e referências do site externo
-├── index.html       # Página principal
+├── .github/
+│   └── workflows/   # ci.yml (validação de arquivos, JS, placeholders e gitleaks)
+├── docs/            # Escopo e referências (não vai para produção)
+├── public/          # Diretório publicado na Cloudflare Pages (Build output directory: public)
+│   ├── assets/      # Foto da profissional (michele.png)
+│   ├── css/         # styles.css (tokens, layout e responsivo)
+│   ├── js/          # config.js (dados editáveis) e main.js (menu, FAQ e mensagem WhatsApp)
+│   └── index.html   # Página principal
 └── .gitignore
 ```
